@@ -12,6 +12,10 @@ Number kinds: "money" ($1,234, or $5.65 under $10), "count" (1,234),
 "percent" (12.3%, from a fraction such as 0.123).
 """
 
+import base64
+from html import escape
+from pathlib import Path
+
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -20,10 +24,16 @@ import streamlit as st
 # The accent marks what the headline is about; everything else is neutral.
 # Red is kept for a loss or a miss. The accent matches primaryColor in
 # .streamlit/config.toml.
-ACCENT = "#1F5FA8"
-NEUTRAL = "#B4BAC1"
-NEGATIVE = "#B23B3B"
-TEXT = "#1F2933"
+# These tokens are the single source of color; config.toml mirrors them.
+BG = "#15110E"        # page background, warm charcoal
+SURFACE = "#1F1914"   # sidebar, tiles, cards
+HAIRLINE = "#3A3027"  # thin dividers, borders, gridlines
+TEXT = "#F2E8D5"      # main text, cream
+MUTED = "#A89C86"     # captions, axis labels
+ACCENT = "#D4963A"    # amber: what the headline is about
+BRASS = "#B08D57"     # rules, seal border, kicker labels
+NEUTRAL = "#7A6F62"   # bars and lines that are not highlighted
+NEGATIVE = "#D2685B"  # losses only
 
 # d3 formats for chart labels, Python formats for headline numbers. Money
 # under $10 keeps its cents: a $5.65 average order must not read as $6.
@@ -58,8 +68,56 @@ def fmt_points(fraction) -> str:
     return ("+" if number >= 0 else "-") + f"{abs(number) * 100:.{places}f} points"
 
 
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
+SERIF = "'Playfair Display', Georgia, serif"
+
+_PAGE_CSS = f"""
+.strip img {{width: 100%; height: auto; display: block; border-radius: 4px;
+    border: 1px solid {HAIRLINE}}}
+.kicker {{color: {BRASS}; text-transform: uppercase; letter-spacing: 0.22em; font-size: 0.75rem;
+    font-weight: 600; margin-top: 0.8rem}}
+.st-key-takeaway {{border-top: 1px solid {BRASS}; padding-top: 0.6rem}}
+.st-key-takeaway h3 {{font-family: {SERIF}; font-size: 1.9rem; font-weight: 500; line-height: 1.35;
+    color: {TEXT}}}
+.seal {{display: inline-block; border: 1px solid {BRASS}; outline: 1px solid {BRASS};
+    outline-offset: 3px; border-radius: 3px; padding: 0.45rem 0.9rem; margin: 4px;
+    color: {BRASS}; text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.72rem;
+    font-weight: 600}}
+.seal b {{color: {TEXT}; letter-spacing: 0.06em; font-size: 0.85rem}}
+[data-testid="stAlert"] {{background: linear-gradient(135deg, rgba(212,150,58,0.16), rgba(212,150,58,0.04));
+    border: 1px solid {BRASS}66; border-left: 3px solid {BRASS}; border-radius: 4px;
+    backdrop-filter: blur(14px); color: {TEXT}}}
+[data-testid="stAlertContainer"] {{background: transparent !important; padding: 0.5rem 1.4rem; align-items: center}}
+[data-testid="stAlert"] [data-testid="stMarkdownContainer"] {{margin: 0 !important}}
+[data-testid="stAlert"] {{container-type: inline-size}}
+[data-testid="stAlert"] h2 {{font-family: {SERIF}; font-weight: 500; font-size: min(2.25rem, 2.55cqw); white-space: nowrap; line-height: 1.25;
+    color: {TEXT}; margin: 0; padding: 0}}
+"""
+
+
+def screen_header(kicker: str, title: str, photo: str, alt: str) -> None:
+    """The top of a screen: a full-width photo banner, a small label, and the title."""
+    data = base64.b64encode((ASSETS / photo).read_bytes()).decode()
+    st.markdown(f"<style>{_PAGE_CSS}</style>", unsafe_allow_html=True)
+    st.html(f'<div class="strip"><img src="data:image/jpeg;base64,{data}" alt="{escape(alt)}"></div>'
+            f'<div class="kicker">{escape(kicker)}</div>')
+    st.title(title)
+
+
+def seal(total) -> None:
+    """The screen's total, stamped, so it can be checked against the sales records."""
+    st.html(f'<div class="seal">Ties to the sales records · <b>{fmt(total, "money")}</b></div>')
+
+
+def takeaway(sentence: str, note: str = "") -> None:
+    """A screen's main sentence, set apart from the section headlines."""
+    with st.container(key="takeaway"):
+        headline(sentence, note)
+
+
 def question_banner(question):
-    """The question a screen answers, in a tinted banner at its top."""
+    """The question a screen answers, in a banner at its top."""
+    st.markdown(f"<style>{_PAGE_CSS}</style>", unsafe_allow_html=True)
     st.info(f"## {question}")
 
 
@@ -75,6 +133,36 @@ def headline(takeaway: str, note: str = "") -> None:
         st.caption(note.replace("$", r"\$"))
 
 
+# Tiles: labels and changes wrap instead of being cut off, and four tiles
+# drop to a 2 x 2 grid when the window is too narrow for one row.
+_TILE_CSS = f"""
+[data-testid="stMetric"] {{background: linear-gradient(135deg, rgba(242,232,213,0.13), rgba(242,232,213,0.03));
+    backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(242,232,213,0.12); border-top: 2px solid rgba(242,232,213,0.30);
+    border-left: 1px solid rgba(242,232,213,0.18);
+    box-shadow: 0 18px 18px -12px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+    border-radius: 4px; padding: 0.9rem 1rem; min-height: 10.5rem; position: relative;
+    overflow: hidden; isolation: isolate}}
+[data-testid="stMetricLabel"] * {{white-space: normal !important; overflow: visible !important;
+    text-overflow: clip !important}}
+[data-testid="stMetricLabel"] p {{text-transform: uppercase; letter-spacing: 0.1em;
+    font-size: 0.72rem; color: {MUTED}}}
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] * {{font-size: 1.6rem;
+    white-space: normal !important; overflow: visible !important; text-overflow: clip !important}}
+[data-testid="stMetricDelta"], [data-testid="stMetricDelta"] * {{white-space: normal !important}}
+@keyframes rise {{from {{height: 0}}}}
+@media (prefers-reduced-motion: reduce) {{[data-testid="stMetric"]::before {{animation: none !important}}}}
+"""
+
+
+def _liquid(key: str, share: float) -> str:
+    """Amber filling a tile from the bottom to its share of a whole."""
+    return (f'.st-key-{key} [data-testid="stMetric"]::before {{content: ""; position: absolute; '
+            f"left: 0; right: 0; bottom: 0; height: {min(max(share, 0), 1):.2%}; z-index: -1; "
+            f"background: {ACCENT}38; border-top: 2px solid {ACCENT}; "
+            f"border-radius: 50% 50% 0 0 / 7px 7px 0 0; animation: rise 2s ease-out both}}")
+
+
 def kpi_row(tiles: list[dict]) -> None:
     """A row of headline numbers, each against a comparison.
 
@@ -83,14 +171,20 @@ def kpi_row(tiles: list[dict]) -> None:
     as the value) and "versus" (what it is compared with, such as "vs last
     year"). "delta_kind" names the change's kind when it differs from the
     value's. A change under a percent value is written in points. "neutral"
-    keeps a change gray where a fall is not a loss. A tile of kind "text" shows its value as written ("72 of 99").
+    keeps a change gray where a fall is not a loss.
+    "fill" (0 to 1) pours liquid into the tile, for a share of a whole. A tile of kind "text" shows its value as written ("72 of 99").
     """
     # Whole-dollar totals are long: a slightly smaller number keeps them whole.
-    st.markdown(
-        "<style>[data-testid='stMetricValue']{font-size:1.7rem}</style>",
-        unsafe_allow_html=True,
-    )
-    for column, tile in zip(st.columns(len(tiles)), tiles):
+    liquid = "".join(_liquid(f"tile{i}", float(tile["fill"]))
+                     for i, tile in enumerate(tiles) if tile.get("fill") is not None)
+    st.markdown(f"<style>{_TILE_CSS}{liquid}</style>", unsafe_allow_html=True)
+    # Four tiles sit 2 x 2; three sit in one row.
+    if len(tiles) == 4:
+        columns = [*st.columns(2), *st.columns(2)]
+    else:
+        columns = st.columns(len(tiles))
+    for i, (column, tile) in enumerate(zip(columns, tiles)):
+        column = column.container(key=f"tile{i}")
         delta, color, arrow = None, "off", "auto"
         if tile.get("delta") is not None:
             change = float(tile["delta"])
@@ -157,6 +251,10 @@ def ranked_bar(
         low, high = min(data[value].min(), 0), max(data[value].max(), 0)
         span = high - low
         fig.update_xaxes(range=[low - 0.3 * span if low < 0 else 0, high + 0.2 * span])
+    else:
+        # Room past the longest bar for its whole-dollar label.
+        fig.update_xaxes(range=[0, 1.25 * data[value].max()])
+    fig.update_layout(bargap=0.35)
     return _house(fig, height=max(240, 34 * len(data) + 60))
 
 
@@ -207,7 +305,7 @@ def trend_line(
                     font={"color": TEXT, "size": 13}, **_clear_of_line(values, i),
                 )
     fig.update_xaxes(title=None, showgrid=False)
-    fig.update_yaxes(title=None, tickformat=d3, gridcolor="#ECEEF1")
+    fig.update_yaxes(title=None, tickformat=d3, gridcolor=HAIRLINE)
     _whole_years(fig, is_year)
     fig = _house(fig, height=320)
     if notes is not None:
@@ -278,7 +376,7 @@ def _multi_line(df, date, value, kind, series, highlight, label_all) -> go.Figur
                 font={"color": ACCENT if is_focus else TEXT, "size": 14},
             )
     fig.update_xaxes(title=None, showgrid=False)
-    fig.update_yaxes(title=None, tickformat=d3, gridcolor="#ECEEF1")
+    fig.update_yaxes(title=None, tickformat=d3, gridcolor=HAIRLINE)
     _whole_years(fig, is_year)
     fig = _house(fig, height=520 if many else 320)
     fig.update_layout(margin={"l": 0, "r": 270 if many else 190, "t": 10, "b": 0})
@@ -304,9 +402,117 @@ def _label_spots(df, date, value, series) -> dict:
     return spots
 
 
+# Orange for a fall and teal for growth: still distinct for colorblind viewers.
+_MAP_BINS = [
+    ("Fell more than $250,000", -250_000, "#FFA640"),
+    ("Fell up to $250,000", 0, "#C4661B"),
+    ("Grew up to $250,000", 250_000, "#1D827A"),
+    ("Grew more than $250,000", float("inf"), "#5FE3D3"),
+]
+
+
+def _map_hover(df: pd.DataFrame) -> list:
+    """Name, sales and signed change for each county's hover box."""
+    return [[n, fmt(s, "money"), ("+" if c >= 0 else "") + fmt(c, "money")]
+            for n, s, c in zip(df["name"], df["sales"], df["change"])]
+
+
+def change_map(df: pd.DataFrame, shapes: dict, sales_period: str, latest: int) -> go.Figure:
+    """Counties colored by their change, with a slider that fades the smaller counties.
+
+    df has key, name, sales, share and change. The key to the colors says in words
+    what each means; hovering shows a county's sales and change.
+    """
+    fig = go.Figure()
+    low = float("-inf")
+    hover = ("<b>%{customdata[0]} County</b><br>Sales, " + sales_period + ": %{customdata[1]}<br>"
+             f"Change, {latest} vs {latest - 1}: %{{customdata[2]}}<extra></extra>")
+    for group, high, color in _MAP_BINS:
+        in_group = df[(df["change"] >= low) & (df["change"] < high)]
+        data = in_group
+        low = high
+        fig.add_trace(go.Choropleth(
+            geojson=shapes, locations=data["key"], z=[1] * len(data),
+            colorscale=[[0, color], [1, color]], showscale=False, showlegend=True,
+            name=f"{group} ({len(in_group)})", marker_line_color=BG,
+            customdata=_map_hover(data),
+            hovertemplate=hover,
+        ))
+    fig.add_trace(go.Choropleth(
+        geojson=shapes, locations=[], z=[], colorscale=[[0, SURFACE], [1, SURFACE]],
+        showscale=False, marker_line_color=HAIRLINE, customdata=[], hovertemplate=hover,
+    ))
+    # Iowa's own edges, so the map fills the space it is given.
+    fig.update_geos(lonaxis_range=[-96.7, -90.1], lataxis_range=[40.35, 43.55], visible=False, projection_type="mercator", bgcolor="rgba(0,0,0,0)")
+    fig = _house(fig, height=640)
+    fig.update_layout(showlegend=True, margin={"l": 0, "r": 0, "t": 40, "b": 0},
+                      legend={"orientation": "h", "x": 0, "y": 1.02, "yanchor": "bottom", "font": {"size": 14}})
+
+    # Slider steps: every 0.1% up to 3%, then every 0.5% up to the largest county.
+    top = df["share"].max() * 100
+    thresholds = [i / 10 for i in range(31)] + [i / 2 for i in range(7, int(top * 2) + 1)]
+    bounds = [float("-inf")] + [high for _, high, _ in _MAP_BINS]
+    groups = [df[(df["change"] >= low) & (df["change"] < high)] for low, high in zip(bounds, bounds[1:])]
+    steps = []
+    for least in thresholds:
+        big = df["share"] * 100 >= least
+        shown = [group[big.loc[group.index]] for group in groups] + [df[~big]]
+        steps.append((
+            f"{least:.1f}% ({int(big.sum())} of {len(df)} counties)",
+            {"locations": [list(g["key"]) for g in shown], "z": [[1] * len(g) for g in shown],
+             "customdata": [_map_hover(g) for g in shown]},
+            {}, list(range(len(shown))),
+        ))
+    _add_slider(fig, "Show only counties with at least this share of net sales", steps, 0, top=False)
+    return fig
+
+
+def _add_slider(fig: go.Figure, title: str, steps: list, active: int, top: bool = True) -> None:
+    """A slider drawn inside the chart, so the chart redraws while it is dragged.
+
+    steps is a list of (label, data changes, layout changes, trace numbers).
+    The label of the chosen step is written above the slider.
+    """
+    place = {"y": 1.0, "yanchor": "bottom", "pad": {"b": 12}} if top else {"y": 0.0, "yanchor": "top", "pad": {"t": 8}}
+    fig.update_layout(
+        dragmode=False,
+        sliders=[{
+            **place, "active": active, "x": 0, "len": 1,
+            "bgcolor": ACCENT, "activebgcolor": TEXT, "bordercolor": BRASS, "tickcolor": "rgba(0,0,0,0)",
+            "ticklen": 0, "minorticklen": 0, "font": {"size": 1, "color": "rgba(0,0,0,0)"},
+            "currentvalue": {"prefix": f"{title}: ", "font": {"size": 14, "color": TEXT}},
+            "transition": {"duration": 0},
+            "steps": [{"label": label, "method": "update", "args": [data, layout, traces]}
+                      for label, data, layout, traces in steps],
+        }],
+        margin={"t": 90} if top else {"b": 90},
+    )
+
+
+def live_bar(build, sizes: list, start: int, title: str, label_for, height: int) -> go.Figure:
+    """Ranked bars with a slider for how many are shown.
+
+    build(n) returns the ranked_bar figure for n; label_for(n) the slider's wording.
+    """
+    figures = [build(n) for n in sizes]
+    widest = figures[-1].layout.xaxis.range  # one scale for every step, so bars do not jump
+    steps = []
+    for n, figure in zip(sizes, figures):
+        bars = figure.data[0]
+        steps.append((label_for(n), {"x": [list(bars.x)], "y": [list(bars.y)],
+                                     "marker.color": [list(bars.marker.color)]}, {}, [0]))
+    fig = figures[sizes.index(start)]
+    if widest is not None:
+        fig.update_xaxes(range=list(widest))
+    fig.update_layout(height=height)
+    _add_slider(fig, title, steps, sizes.index(start))
+    fig.update_layout(margin={"r": 90})
+    return fig
+
+
 def show(fig: go.Figure) -> None:
     """Put a chart on the page, full width, without the toolbar."""
-    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False, "scrollZoom": False, "doubleClick": False})
 
 
 def nothing_to_show(what: str = "these filters") -> None:
@@ -318,9 +524,11 @@ def _house(fig: go.Figure, height: int) -> go.Figure:
     fig.update_layout(
         height=height,
         margin={"l": 0, "r": 60, "t": 10, "b": 0},
-        plot_bgcolor="white",
-        paper_bgcolor="white",
+        plot_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor="rgba(0,0,0,0)",
         font={"color": TEXT, "size": 14},
         showlegend=False,
     )
+    fig.update_xaxes(tickfont={"color": MUTED})
+    fig.update_yaxes(tickfont={"color": MUTED})
     return fig
