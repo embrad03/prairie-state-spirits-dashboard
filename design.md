@@ -133,15 +133,21 @@ SIDEBAR            MAIN
 
 ## Make it yours
 
-We gave the dashboard a dark, warm bar-room look that suits a spirits
+I gave the dashboard a dark, warm bar-room look that suits a spirits
 distributor: warm charcoal pages, cream text, one amber accent, brass details,
 serif headlines (Playfair Display) and clean numbers (Inter). Tiles and cards
-are frosted glass. The app opens on a cover that answers Sally's four
-questions in plain words, with figures taken live from the same data as the
-screens, instead of repeating her email. Each screen has a photo banner, a
-glass-menu icon, one short animation and sliders that change how much of a
-chart is shown (never the totals). Screen 1 adds an Iowa county map. The
-numbers and wording of the screens are unchanged.
+are frosted glass. Sally has one decision to make, where her sales team spends
+its time next year, so the cover opens with a short photo banner and then a
+Call Sheet: visit Dallas County, protect the biggest stores, shift toward
+schnapps. Each recommendation carries its number, taken live from the same data
+as the screens. Below it, short cards sum up what we found and why the numbers
+can be trusted. Each screen has a photo banner and a glass-menu icon. The
+Revenue screen has one Iowa county map: teal where sales grew, orange where
+they fell, with the county name, sales and change on hover and no zoom. The
+sliders sit inside the charts and redraw while you drag them, so you can show
+more or fewer categories, counties or stores without waiting (they change how
+much of a chart is shown, never the totals). The numbers and wording of the
+screens are unchanged.
 
 ---
 
