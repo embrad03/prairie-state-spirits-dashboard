@@ -4,7 +4,7 @@ A template for a Streamlit dashboard on the course PostgreSQL server: the
 connection already set up for Streamlit Community Cloud, a data layer, and a
 test suite.
 
-**Live app:** https://forrest-team-9-dashboard.streamlit.app/
+**Live app:** https://prairie-state-spirits-portfolio-9hvazqpcscleaccgwasb4s.streamlit.app/
 
 ---
 
