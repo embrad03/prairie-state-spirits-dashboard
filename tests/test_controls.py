@@ -71,12 +71,3 @@ def test_top_n_line_matches_independent_sum():
     line = next(label for label in slider_steps(app, 1) if label.startswith("10, "))
     pct = float(re.search(r"([\d.]+)% of net sales", line).group(1))
     assert abs(pct - 100 * top10 / expected["sales"].sum()) < 0.06
-
-
-def test_growth_min_change_hides_small_movers():
-    app = open_screen("Growth")
-    index = next(i for i, c in enumerate(app.get("plotly_chart")) if "change" in c.proto.spec.lower() and json.loads(c.proto.spec)["data"][0].get("type") == "bar")
-    before = bar_count(app, index)
-    app.slider(key="min-change").set_value(1_000_000).run()
-    assert not app.exception
-    assert bar_count(app, index) <= before

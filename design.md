@@ -140,8 +140,8 @@ are frosted glass. Sally has one decision to make, where her sales team spends
 its time next year, so the cover opens with a short photo banner and then a
 Call Sheet: visit Dallas County, protect the biggest stores, shift toward
 schnapps. Each recommendation carries its number, taken live from the same data
-as the screens. Below it, short cards sum up what we found and why the numbers
-can be trusted. Each screen has a photo banner and a glass-menu icon. The
+as the screens. Her request sits word for word in a folded box under it, and short cards
+sum up what we found and why the numbers can be trusted. Each screen has a photo banner and a glass-menu icon. The
 Revenue screen has one Iowa county map: teal where sales grew, orange where
 they fell, with the county name, sales and change on hover and no zoom. The
 sliders sit inside the charts and redraw while you drag them, so you can show
@@ -173,12 +173,12 @@ change, with this file updated in the same commit.
   show the most recent complete period. Exception: Screen 1's Year dropdown
   opens on All years, the period the spec's AC-1 and AC-4 describe.
 - The cover opens with a short photo banner, then the call sheet (visit, protect,
-  shift).
+  shift), then Sally's request word for word (a folded box, taken from
+  `briefs/stakeholder-email.md`), then four overview cards that answer her four
+  questions in plain words with figures taken live from the data.
 - The cover page, where the app opens, is the exception to the rules above:
-  it shows the database's name and, in place of the stakeholder brief (the
-  team chose not to repeat the email), the stakeholder's four questions in
-  plain words with our answers, taken live from the data. It needs no
-  takeaway, headline numbers, or filters. How it looks is the team's, from
+  it shows the database's name and the stakeholder brief. It needs no
+  takeaway, headline numbers, or filters. How it looks is mine, from
   Make it yours.
 - Sliders beside a chart change how much of it is shown (how many bars or
   lines, or which counties fade on the map). Bar and map sliders sit inside the chart and redraw it while being dragged. They open on the setting the
