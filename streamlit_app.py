@@ -8,6 +8,7 @@ Filters (dropdowns, sliders, dates) pass values to the queries as parameters.
 """
 
 import json
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -266,10 +267,7 @@ def screen_2():
         "The biggest decliners and gainers; "
         f"all {len(counties)} counties add up to {money(counties['change'].sum())}.",
     )
-    smallest = st.slider("Hide counties that moved less than", 0, 1_000_000, 0, step=50_000,
-                         format="$%d", key="min-change")
-    big = counties[counties["change"].abs() >= smallest]
-    gained, fallen = big[big["change"] > 0], big[big["change"] < 0]
+    gained, fallen = counties[counties["change"] > 0], counties[counties["change"] < 0]
     charts.show(charts.live_bar(
         lambda n: charts.ranked_bar(pd.concat([gained.tail(n), fallen.head(n)]), "name", "change", signed=True),
         list(range(5, 21)), 10, "Counties shown on each side", str, height=780))
@@ -640,6 +638,12 @@ def call_sheet():
     st.caption("These show where sales moved, not why.")
 
 
+def brief_text() -> str:
+    """Sally's email exactly as written in briefs/, with its line breaks kept."""
+    text = (Path(__file__).parent / "briefs" / "stakeholder-email.md").read_text().strip()
+    return "\n\n".join("  \n".join(p.split("\n")) for p in text.split("\n\n"))
+
+
 def cover():
     """Where the app opens: the database, Sally's four questions with our answers."""
     art.cover_hero(db.get_engine().url.database)
@@ -647,6 +651,8 @@ def cover():
     cards = answers()
     st.subheader("Call sheet: where to spend time next year")
     call_sheet()
+    with st.expander("Sally's request, word for word"):
+        st.markdown(brief_text())
     st.subheader("Overview: what we found")
     for row in (cards[:2], cards[2:]):
         for column, (name, question, answer) in zip(st.columns(2), row):

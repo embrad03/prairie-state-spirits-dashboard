@@ -13,3 +13,13 @@ def test_cover_has_call_sheet_and_no_farmer(engine):
     assert not app.exception, [e.message for e in app.exception]
     assert any(s.value.startswith("Start in ") for s in app.subheader)
     assert not [t for t in app.sidebar.toggle if "farmer" in t.label.lower()]
+
+
+def test_cover_shows_sallys_brief_word_for_word(engine):
+    brief = (APP.parent / "briefs" / "stakeholder-email.md").read_text().strip()
+    app = AppTest.from_file(str(APP), default_timeout=240)
+    app.run()
+    assert not app.exception, [e.message for e in app.exception]
+    shown = " ".join(" ".join(m.value.split()) for m in app.markdown)
+    for paragraph in brief.split("\n\n"):
+        assert " ".join(paragraph.split()) in shown
