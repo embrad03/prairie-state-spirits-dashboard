@@ -114,6 +114,7 @@ Values below come from the database as of 2026-10-30. "Stretch" means January 1 
 **All screens**
 
 - **AC-19** (questions 1 to 8): Given any screen, then the total it shows equals `SUM(sale_dollars)` from the sales records for the same period, so no two screens can disagree.
+- **AC-20** (questions 1 to 8): Given any of the four question screens, when it loads, then the takeaway and headline tiles are the first content under the question banner, with no photo strip above them, and any animation sits below the tiles.
 
 ## Out of scope
 
