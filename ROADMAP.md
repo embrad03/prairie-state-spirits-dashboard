@@ -8,9 +8,9 @@ acceptance criteria and the tests that prove it.
 |---|---|---|
 | 1. Data connection | The app reads the team's database, locally and on Community Cloud | #5 |
 | 2. Data layer | Every metric in the spec has a tested function in `dashboard/metrics.py` | #6, #7, #8, #9, #10, #11, #12, #13 |
-| 3. Views | Each stakeholder question has a screen section that answers it, built as `design.md` draws it | #14, #15, #16, #17 |
-| 4. Filters | The interactions the spec lists work, and the numbers still reconcile | #18 |
-| 5. Polish and deploy | The app follows every rule in `design.md`; `mockup.py` is gone; the live app link is in the README | #19, #20 |
+| 3. Views | Each stakeholder question has a screen section that answers it, built as `design.md` draws it | #14, #15, #16, #17; review fixes #6, #7, #10 |
+| 4. Filters | The interactions the spec lists work, and the numbers still reconcile | #18; review fixes #8, #9 |
+| 5. Polish and deploy | The app follows every rule in `design.md`; `mockup.py` is gone; the live app link is in the README | #19, #20; review fixes #11 |
 | 6. Make it yours | The team makes the dashboard its own, starting from a cover page; every test still passes. | #21 |
 
 ## Critical path
@@ -38,4 +38,4 @@ When the dashboard is finished, a Pitch Lead (or the Pitch Lead side-quest holde
 becomes a GitHub Issue labeled `phase-1` through `phase-6`, for the phase it
 belongs to, and each review adds one line below.
 
-<Filled in by /dashkit:review-dashboard: one line per review, "- YYYY-MM-DD: fixes in #n, #n".>
+- 2026-12-16: fixes in #6, #7, #8, #9, #10, #11
