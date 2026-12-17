@@ -459,17 +459,12 @@ def screen_4():
     biggest = list(trend.groupby("name")["sales"].sum().sort_values(ascending=False).index[:10])
     if story not in biggest:
         biggest[-1] = story
-    picked = st.session_state.get("pick-lines", biggest)
-    chosen_lines = list(dict.fromkeys([*picked, story]))  # the headline's category stays
-    which = ("the 10 largest categories" if len(chosen_lines) == 10 and set(chosen_lines) == set(biggest)
-             else f"the {len(chosen_lines)} categories chosen from the 10 largest")
     charts.headline(
         f"{story_line}, {direction} {money(abs(amount))} ({abs(pct):.1%})",
-        f"Net sales by category, {STRETCH} of each year, {which} "
+        f"Net sales by category, {STRETCH} of each year, the 10 largest categories "
         f"over all years. {steady_note}",
     )
-    st.multiselect("Categories shown", biggest, default=biggest, key="pick-lines")
-    trend = trend[trend["name"].isin(chosen_lines)].copy()
+    trend = trend[trend["name"].isin(biggest)].copy()
     trend["Year"] = trend["year"].astype(str)
     charts.show(charts.trend_line(trend, "Year", "sales", series="name", highlight=story, label_all=True))
 
