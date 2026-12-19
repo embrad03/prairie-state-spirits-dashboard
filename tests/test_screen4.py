@@ -194,6 +194,16 @@ def test_ac18_screen4_trends(app, engine):
                for h in headlines(app)[1:])
 
 
+def test_ac18_trend_chart_shows_all_ten_categories_without_a_picker(app, engine):
+    """Issue #9: no "Categories shown" picker; the chart always draws the 10 largest."""
+    assert len(app.multiselect) == 0, "Screen 4 should have no category picker"
+    top10 = list(metrics.read_sql(engine, TOP10_SQL)["name"])
+    lines = trend_lines(app)
+    assert sorted(t["name"].upper() for t in lines) == sorted(top10)
+    for trace in lines:
+        assert [int(x) for x in _numbers(trace["x"])] == YEARS, trace["name"]
+
+
 def test_ac19_screen4_total(app, engine):
     now = scalar(engine, STRETCH_TOTAL, {"year": 2026})
     before = scalar(engine, STRETCH_TOTAL, {"year": 2025})

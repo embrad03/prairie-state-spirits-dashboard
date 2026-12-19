@@ -48,11 +48,7 @@ def test_screen4_sliders():
     app = open_screen("Categories")
     assert bar_count(app, 0) == 10
     assert [len(step["y"][0]) for step in slider_steps(app, 0).values()] == [2 * n for n in range(3, 11)]
-    pick = app.multiselect(key="pick-lines")
     assert len(json.loads(app.get("plotly_chart")[1].proto.spec)["data"]) == 10
-    pick.set_value(pick.value[:3]).run()
-    lines = json.loads(app.get("plotly_chart")[1].proto.spec)["data"]
-    assert 3 <= len(lines) <= 4  # the headline's category is always kept
 
 
 def test_map_min_share_matches_independent_count():
