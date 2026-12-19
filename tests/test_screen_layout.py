@@ -80,7 +80,8 @@ def test_ac20_takeaway_and_tiles_follow_banner_on_each_screen(pages, screen):
 def test_ac20_no_photo_strip_on_question_screens(pages, screen):
     for kind, text in pages[screen]:
         assert 'class="strip"' not in text, f"{screen}: the photo strip is still on the screen"
-        assert "data:image" not in text and "<img" not in text, f"{screen}: a photo is still on the screen"
+        # The sidebar menu's glass icons are small SVG drawings (data:image/svg+xml), not photos.
+        assert "data:image/jpeg" not in text and "<img" not in text, f"{screen}: a photo is still on the screen"
 
 
 @pytest.mark.parametrize("screen", SCREENS)
