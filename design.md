@@ -141,7 +141,7 @@ its time next year, so the cover opens with a short photo banner and then a
 Call Sheet: visit Dallas County, protect the biggest stores, shift toward
 schnapps. Each recommendation carries its number, taken live from the same data
 as the screens. Her request sits word for word in a folded box under it, and short cards
-sum up what we found and why the numbers can be trusted. Each screen has a photo banner and a glass-menu icon. The
+sum up what we found and why the numbers can be trusted. Each screen has a glass-menu icon; the question screens have no photo banner, so the takeaway and the headline tiles come first under the question. The
 Revenue screen has one Iowa county map: teal where sales grew, orange where
 they fell, with the county name, sales and change on hover and no zoom. The
 sliders sit inside the charts and redraw while you drag them, so you can show
@@ -228,8 +228,7 @@ the chart with the team before building it, and add a row here.
   category is accent for a gain and red for a loss, and elsewhere it is
   accent only when the headline is about it.
 - Color never carries a meaning alone: the headline or a label says it too.
-- Decoration stays off the data: photos only in the cover hero and the strip
-  atop each screen, shown whole and never behind a number or chart. No 3-D;
+- Decoration stays off the data: photos only in the cover hero, shown whole and never behind a number or chart. No 3-D;
   gridlines only where reading a value needs them. Each screen has one short
   drawn animation (`dashboard/art.py`) that plays once, sits apart from the
   numbers and charts, and stays still when reduced motion is set. Tiles and

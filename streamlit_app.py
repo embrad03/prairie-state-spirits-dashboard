@@ -100,8 +100,6 @@ def share_of(df, column, name):
 
 def screen_1():
     """Where revenue comes from: top categories and top counties, for the year chosen."""
-    charts.screen_header("01 · Where revenue comes from", "Revenue", "strip_revenue_wheat.jpg",
-                         "Five bottles of vodka")
     choice = st.sidebar.selectbox("Year", list(YEARS))
     year = YEARS[choice]
     first, last = load_dates(year)
@@ -199,8 +197,6 @@ def rose_or_fell(change):
 
 def screen_2():
     """Are we growing: same-stretch sales by year, and how widespread the latest change is."""
-    charts.screen_header("02 · Are we growing?", "Growth", "strip_growth_sunset.jpg",
-                         "Stacks of barrels in a warehouse")
     money = lambda value: charts.fmt(value, "money")  # noqa: E731
     size = lambda value: charts.fmt(abs(value), "percent")  # noqa: E731
     years = load_stretch_sales().set_index("year")
@@ -297,9 +293,6 @@ def in_words(items: list[str]) -> str:
 
 def screen_3():
     """Reliance on big stores: the top stores' share, and the 2023 top group followed forward."""
-    charts.screen_header("03 · Reliance on big stores", "Big stores", "strip_stores_amber.jpg",
-                         "A liquor store aisle with shelves of bottles")
-    art.delivery()
     stretch = load_stretch_sales().set_index("year")
     shares = load_store_concentration().set_index("year")
     group = load_store_retention().set_index("year")
@@ -329,6 +322,7 @@ def screen_3():
         {"label": f"Their spend as a share of {first}", "value": spend, "kind": "percent",
          "delta": spend - group.loc[prior, "pct_of_2023"], "versus": f"vs {prior}", "fill": spend},
     ])
+    art.delivery()
 
     # Question 5: has reliance on the biggest stores moved? "Moved" means the
     # latest share is a percentage point or more away from the first year's.
@@ -390,9 +384,6 @@ def load_category_trend():
 
 def screen_4():
     """Gaining and slipping: category changes 2026 vs 2025, and the top 10's yearly trend."""
-    charts.screen_header("04 · Gaining and slipping", "Categories", "strip_categories_necks.jpg",
-                         "Five bottles of schnapps")
-    art.gain_and_slip()
     money = lambda value: charts.fmt(value, "money")  # noqa: E731
     years = load_stretch_sales().set_index("year")
     latest = int(years.index.max())
@@ -422,6 +413,7 @@ def screen_4():
         against_prior(f"Biggest loss: {loser['name']}", loser["change"], loser[f"sales_{prior}"]),
         against_prior(f"Net change, {latest} vs {prior}", net, years.loc[prior, "sales"]),
     ])
+    art.gain_and_slip()
 
     # Question 7: the biggest gains and the biggest losses.
     charts.headline(

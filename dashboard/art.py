@@ -40,8 +40,8 @@ _CSS = f"""
 .pour-bottle {{transform-origin: center; animation: tip 1.2s ease-out both}}
 .splash {{stroke-dasharray: 260; animation: pour 1.4s 0.9s ease-out both}}
 .drop {{animation: fade 0.5s 2.1s both}}
-.crawl {{animation: crawl 34s ease-in-out infinite alternate}}
-.crawl-spin {{transform-origin: center; animation: crawlspin 34s ease-in-out infinite alternate}}
+.crawl {{animation: crawl 34s ease-in-out forwards}}
+.crawl-spin {{transform-origin: center; animation: crawlspin 34s ease-in-out forwards}}
 @keyframes crawl {{from {{transform: none}} to {{transform: translateX(820px)}}}}
 @keyframes crawlspin {{from {{transform: none}} to {{transform: rotate(1807deg)}}}}
 .roll {{animation: rollin 2.4s cubic-bezier(.2,.7,.3,1) both}}
@@ -149,7 +149,7 @@ def vodka_pour() -> None:
 
 
 def barrel_roll() -> None:
-    """Screen 2: a barrel rolls slowly back and forth along the line below the sales chart."""
+    """Screen 2: a barrel rolls slowly once along the line below the sales chart, then stops."""
     _draw(
         f'<g class="crawl"><g class="crawl-spin">'
         f'<circle cx="40" cy="32" r="26" fill="#6B4F2A" stroke="{BRASS}" stroke-width="4"/>'

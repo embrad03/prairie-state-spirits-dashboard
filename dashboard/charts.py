@@ -12,8 +12,6 @@ Number kinds: "money" ($1,234, or $5.65 under $10), "count" (1,234),
 "percent" (12.3%, from a fraction such as 0.123).
 """
 
-import base64
-from html import escape
 from pathlib import Path
 
 import pandas as pd
@@ -72,10 +70,6 @@ ASSETS = Path(__file__).resolve().parent.parent / "assets"
 SERIF = "'Playfair Display', Georgia, serif"
 
 _PAGE_CSS = f"""
-.strip img {{width: 100%; height: auto; display: block; border-radius: 4px;
-    border: 1px solid {HAIRLINE}}}
-.kicker {{color: {BRASS}; text-transform: uppercase; letter-spacing: 0.22em; font-size: 0.75rem;
-    font-weight: 600; margin-top: 0.8rem}}
 .st-key-takeaway {{border-top: 1px solid {BRASS}; padding-top: 0.6rem}}
 .st-key-takeaway h3 {{font-family: {SERIF}; font-size: 1.9rem; font-weight: 500; line-height: 1.35;
     color: {TEXT}}}
@@ -93,15 +87,6 @@ _PAGE_CSS = f"""
 [data-testid="stAlert"] h2 {{font-family: {SERIF}; font-weight: 500; font-size: min(2.25rem, 2.55cqw); white-space: nowrap; line-height: 1.25;
     color: {TEXT}; margin: 0; padding: 0}}
 """
-
-
-def screen_header(kicker: str, title: str, photo: str, alt: str) -> None:
-    """The top of a screen: a full-width photo banner, a small label, and the title."""
-    data = base64.b64encode((ASSETS / photo).read_bytes()).decode()
-    st.markdown(f"<style>{_PAGE_CSS}</style>", unsafe_allow_html=True)
-    st.html(f'<div class="strip"><img src="data:image/jpeg;base64,{data}" alt="{escape(alt)}"></div>'
-            f'<div class="kicker">{escape(kicker)}</div>')
-    st.title(title)
 
 
 def seal(total) -> None:
