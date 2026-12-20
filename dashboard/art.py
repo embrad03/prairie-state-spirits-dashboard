@@ -149,7 +149,7 @@ def vodka_pour() -> None:
 
 
 def barrel_roll() -> None:
-    """Screen 2: a barrel rolls slowly back and forth along the line below the sales chart."""
+    """Screen 2: a barrel rolls slowly once along the line below the sales chart, then stops."""
     _draw(
         f'<g class="crawl"><g class="crawl-spin">'
         f'<circle cx="40" cy="32" r="26" fill="#6B4F2A" stroke="{BRASS}" stroke-width="4"/>'
