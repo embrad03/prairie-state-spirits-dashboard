@@ -219,29 +219,23 @@ def test_ac11_screen2_dallas(app, engine):
 def test_ac11_dallas_label_and_value_do_not_overlap(app):
     """Issue #7: Dallas's dollar figure never runs into the county names.
 
-    Dallas is the one big decline, so its bar reaches furthest left, toward
-    the county names. A written-out value placed beyond the bar's end lands
-    on those names when the window is narrow ("Da$3,389,961"). A layout check
-    cannot measure pixels, so it checks the cause: the figure must not sit
-    beyond the end of a decline bar while the names are drawn at the same
-    left edge. Either put the figure inside the bar, or draw the names
-    somewhere the bars do not reach.
+    Decline bars reach left, toward the county names. A figure written past
+    the end of a long decline bar lands on those names when the window is
+    narrow ("Da$3,389,961"). A layout check cannot measure pixels, so it
+    checks the cause: every long decline (15% of the chart's range or more,
+    Dallas the longest) carries its figure inside the bar.
     """
-    spec = charts_on(app)[1]
-    bar = spec["data"][0]
-    labels = list(bar["y"])
+    bar = charts_on(app)[1]["data"][0]
+    labels, changes = list(bar["y"]), _numbers(bar["x"])
+    positions = bar["textposition"]
+    span = max(changes + [0]) - min(changes + [0])
+
     dallas = next(i for i, name in enumerate(labels) if str(name).upper() == "DALLAS")
-    assert _numbers(bar["x"])[dallas] < 0, "Dallas is a decline: its bar points left"
-
-    position = bar.get("textposition", "auto")
-    if not isinstance(position, str):
-        position = position[dallas]
-    names_on_left_edge = spec["layout"].get("yaxis", {}).get("showticklabels", True) is not False
-    figure_beyond_bar = position in ("outside", "auto")  # "auto" may choose outside
-
-    assert not (figure_beyond_bar and names_on_left_edge), (
-        "Dallas's value is drawn past the end of its bar, on top of the county names"
-    )
+    assert changes[dallas] < 0, "Dallas is a decline: its bar points left"
+    assert positions[dallas] == "inside", "Dallas's figure must sit inside its bar"
+    for name, change, position in zip(labels, changes, positions):
+        if change < -0.15 * span:
+            assert position == "inside", f"{name}'s long decline needs its figure inside the bar"
 
 
 def test_ac19_screen2_total(app, engine):
