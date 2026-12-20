@@ -166,6 +166,19 @@ def test_ac17_screen4_losses(app, engine):
                for h in headlines(app))
 
 
+def test_screen4_long_loss_figures_sit_inside_their_bars(app):
+    """Review of #7: the shared bar chart also draws this screen's losses.
+
+    The biggest loss reaches toward the category names, so its figure sits
+    inside the bar; gains keep theirs past the bar end.
+    """
+    trace = charts_on(app)[0]["data"][0]
+    shown = dict(zip(trace["y"], zip(_numbers(trace["x"]), trace["textposition"])))
+    worst = min(shown.values(), key=lambda row: row[0])
+    assert worst[1] == "inside"
+    assert all(position == "outside" for change, position in shown.values() if change > 0)
+
+
 def test_ac18_screen4_trends(app, engine):
     top10 = list(metrics.read_sql(engine, TOP10_SQL)["name"])
     lines = trend_lines(app)

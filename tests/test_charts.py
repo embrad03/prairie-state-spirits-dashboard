@@ -85,6 +85,19 @@ def test_signed_bars_show_gains_in_the_accent_and_losses_in_red():
     assert colors["Down"] == charts.NEGATIVE
 
 
+def test_signed_bars_put_long_declines_inside_in_dark_text():
+    # Span is 1,300. A decline of 15% of that or more reaches toward the item
+    # names on the left, so its figure sits inside the bar; shorter bars and
+    # gains keep theirs just past the bar end.
+    changes = pd.DataFrame(
+        {"item": ["Big", "Mid", "Small", "Up"], "change": [-1000.0, -250.0, -50.0, 300.0]}
+    )
+    trace = charts.ranked_bar(changes, "item", "change", signed=True).data[0]
+    position = dict(zip(trace.y, trace.textposition))
+    assert position == {"Big": "inside", "Mid": "inside", "Small": "outside", "Up": "outside"}
+    assert trace.insidetextfont.color == charts.BG  # dark on red, readable
+
+
 def test_several_lines_use_one_accent_and_gray_for_the_rest():
     fig = charts.trend_line(LINES, "year", "value", series="name", highlight="B")
     colors = {trace.name: trace.line.color for trace in fig.data}

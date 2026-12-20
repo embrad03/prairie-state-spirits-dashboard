@@ -216,6 +216,28 @@ def test_ac11_screen2_dallas(app, engine):
     assert label.upper() == "DALLAS" and change == pytest.approx(worst["change"], abs=0.01)
 
 
+def test_ac11_dallas_label_and_value_do_not_overlap(app):
+    """Issue #7: Dallas's dollar figure never runs into the county names.
+
+    Decline bars reach left, toward the county names. A figure written past
+    the end of a long decline bar lands on those names when the window is
+    narrow ("Da$3,389,961"). A layout check cannot measure pixels, so it
+    checks the cause: every long decline (15% of the chart's range or more,
+    Dallas the longest) carries its figure inside the bar.
+    """
+    bar = charts_on(app)[1]["data"][0]
+    labels, changes = list(bar["y"]), _numbers(bar["x"])
+    positions = bar["textposition"]
+    span = max(changes + [0]) - min(changes + [0])
+
+    dallas = next(i for i, name in enumerate(labels) if str(name).upper() == "DALLAS")
+    assert changes[dallas] < 0, "Dallas is a decline: its bar points left"
+    assert positions[dallas] == "inside", "Dallas's figure must sit inside its bar"
+    for name, change, position in zip(labels, changes, positions):
+        if change < -0.15 * span:
+            assert position == "inside", f"{name}'s long decline needs its figure inside the bar"
+
+
 def test_ac19_screen2_total(app, engine):
     totals = stretch_totals(engine)
     words = " ".join(captions(app))
