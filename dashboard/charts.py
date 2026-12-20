@@ -232,6 +232,14 @@ def ranked_bar(
     fig.update_yaxes(categoryorder="total ascending", title=None)
     fig.update_xaxes(visible=False, rangemode="tozero")
     if signed:
+        # A long decline bar reaches toward the county names on the left, so
+        # its figure sits inside the bar, in white; short bars keep theirs outside.
+        long_decline = 0.25 * (data[value].max() - min(data[value].min(), 0))
+        fig.update_traces(
+            textposition=["inside" if amount < -long_decline else "outside" for amount in data[value]],
+            insidetextanchor="middle",
+            insidetextfont={"color": "white"},
+        )
         # Room beyond the longest bars, so a value never runs into a label.
         low, high = min(data[value].min(), 0), max(data[value].max(), 0)
         span = high - low
