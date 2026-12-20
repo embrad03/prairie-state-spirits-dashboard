@@ -216,6 +216,34 @@ def test_ac11_screen2_dallas(app, engine):
     assert label.upper() == "DALLAS" and change == pytest.approx(worst["change"], abs=0.01)
 
 
+def test_ac11_dallas_label_and_value_do_not_overlap(app):
+    """Issue #7: Dallas's dollar figure never runs into the county names.
+
+    Dallas is the one big decline, so its bar reaches furthest left, toward
+    the county names. A written-out value placed beyond the bar's end lands
+    on those names when the window is narrow ("Da$3,389,961"). A layout check
+    cannot measure pixels, so it checks the cause: the figure must not sit
+    beyond the end of a decline bar while the names are drawn at the same
+    left edge. Either put the figure inside the bar, or draw the names
+    somewhere the bars do not reach.
+    """
+    spec = charts_on(app)[1]
+    bar = spec["data"][0]
+    labels = list(bar["y"])
+    dallas = next(i for i, name in enumerate(labels) if str(name).upper() == "DALLAS")
+    assert _numbers(bar["x"])[dallas] < 0, "Dallas is a decline: its bar points left"
+
+    position = bar.get("textposition", "auto")
+    if not isinstance(position, str):
+        position = position[dallas]
+    names_on_left_edge = spec["layout"].get("yaxis", {}).get("showticklabels", True) is not False
+    figure_beyond_bar = position in ("outside", "auto")  # "auto" may choose outside
+
+    assert not (figure_beyond_bar and names_on_left_edge), (
+        "Dallas's value is drawn past the end of its bar, on top of the county names"
+    )
+
+
 def test_ac19_screen2_total(app, engine):
     totals = stretch_totals(engine)
     words = " ".join(captions(app))
