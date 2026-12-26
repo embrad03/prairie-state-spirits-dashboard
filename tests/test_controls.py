@@ -44,10 +44,10 @@ def test_screen1_sliders_change_the_number_of_bars():
         assert sizes == list(range(5, 26))
 
 
-def test_screen4_sliders():
+def test_screen4_gains_and_losses_chart_has_no_slider():
     app = open_screen("Categories")
     assert bar_count(app, 0) == 10
-    assert [len(step["y"][0]) for step in slider_steps(app, 0).values()] == [2 * n for n in range(3, 11)]
+    assert not json.loads(app.get("plotly_chart")[0].proto.spec)["layout"].get("sliders")
     assert len(json.loads(app.get("plotly_chart")[1].proto.spec)["data"]) == 10
 
 

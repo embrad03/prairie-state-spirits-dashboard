@@ -144,9 +144,12 @@ as the screens. Her request sits word for word in a folded box under it, and sho
 sum up what we found and why the numbers can be trusted. Each screen has a glass-menu icon; the question screens have no photo banner, so the takeaway and the headline tiles come first under the question. The
 Revenue screen has one Iowa county map: teal where sales grew, orange where
 they fell, with the county name, sales and change on hover and no zoom. The
-sliders sit inside the charts and redraw while you drag them, so you can show
-more or fewer categories, counties or stores without waiting (they change how
-much of a chart is shown, never the totals). The numbers and wording of the
+sliders on the Revenue screen sit inside the charts and redraw while you drag
+them, so you can show more or fewer categories, counties or stores without
+waiting (they change how much of a chart is shown, never the totals). The
+county-change chart on Growth and the gains-and-losses chart on Categories
+have no slider: they always show 10 counties on each side and 5 categories on
+each side. The numbers and wording of the
 screens are unchanged.
 
 ---
@@ -182,7 +185,9 @@ change, with this file updated in the same commit.
   Make it yours.
 - Sliders beside a chart change how much of it is shown (how many bars or
   lines, or which counties fade on the map). Bar and map sliders sit inside the chart and redraw it while being dragged. They open on the setting the
-  screen was designed with, and the totals never change.
+  screen was designed with, and the totals never change. The change charts
+  (county change, gains and losses) carry no slider: they show a fixed set,
+  10 counties or 5 categories on each side.
 
 ### Choosing a chart
 

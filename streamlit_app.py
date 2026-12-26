@@ -264,9 +264,9 @@ def screen_2():
         f"all {len(counties)} counties add up to {money(counties['change'].sum())}.",
     )
     gained, fallen = counties[counties["change"] > 0], counties[counties["change"] < 0]
-    charts.show(charts.live_bar(
-        lambda n: charts.ranked_bar(pd.concat([gained.tail(n), fallen.head(n)]), "name", "change", signed=True),
-        list(range(5, 21)), 10, "Counties shown on each side", str, height=780))
+    fig = charts.ranked_bar(pd.concat([gained.tail(10), fallen.head(10)]), "name", "change", signed=True)
+    fig.update_layout(height=780)
+    charts.show(fig)
 
 
 # ---------------------------------------------------------------- screen 3
@@ -422,9 +422,9 @@ def screen_4():
         f"Change in net sales, {latest} vs {prior}, {STRETCH}. "
         "The biggest gains and the biggest losses.",
     )
-    charts.show(charts.live_bar(
-        lambda n: charts.ranked_bar(pd.concat([change.head(n), change.tail(n)]), "name", "change", signed=True),
-        list(range(3, 11)), 5, "Gains and losses shown on each side", str, height=640))
+    fig = charts.ranked_bar(pd.concat([change.head(5), change.tail(5)]), "name", "change", signed=True)
+    fig.update_layout(height=640)
+    charts.show(fig)
 
     # Question 8: a steady trend, not a one-year blip. A category is steady when
     # it moved the same way every year; the story is the steady one that moved most.
